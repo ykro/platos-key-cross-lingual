@@ -1,0 +1,268 @@
+# Multilingual 1-hop factual completion prompts, paraphrases, and 3-shot ICL templates
+# Languages: en (English), es (Spanish), ru (Russian), zh (Simplified Chinese)
+#
+# Design invariants:
+# 1. Every prompt contains `{subject}` verbatim exactly once, cleanly delimited
+#    so character offset mapping locates the exact last token of `{subject}`
+#    deterministically across all tokenizers.
+# 2. Russian templates use appositive nouns (e.g., `страны {subject}`,
+#    `города {subject}`) so `{subject}` stays in natural nominative case.
+# 3. Every `few_shot_examples` subject_qid is excluded from `data/facts_4lang.jsonl`
+#    to guarantee zero leakage in Experiment 3 (3-shot ICL dark-memory check).
+
+languages:
+  - en
+  - es
+  - ru
+  - zh
+
+relations:
+  country_capital:
+    wikidata_property: P36
+    description: "Country -> capital city"
+    templates:
+      en: "The capital of {subject} is"
+      es: "La capital de {subject} es"
+      ru: "Столица страны {subject} —"
+      zh: "{subject}的首都是"
+    paraphrase_templates:
+      en: "The capital city of the country {subject} is"
+      es: "La ciudad capital del país {subject} es"
+      ru: "Главным городом государства {subject} является"
+      zh: "国家{subject}的首都城市是"
+    icl_separator: "\n"
+    few_shot_examples:
+      - subject_qid: Q142
+        subject: {en: "France", es: "Francia", ru: "Франция", zh: "法国"}
+        answer: {en: "Paris", es: "París", ru: "Париж", zh: "巴黎"}
+      - subject_qid: Q17
+        subject: {en: "Japan", es: "Japón", ru: "Япония", zh: "日本"}
+        answer: {en: "Tokyo", es: "Tokio", ru: "Токио", zh: "东京"}
+      - subject_qid: Q155
+        subject: {en: "Brazil", es: "Brasil", ru: "Бразилия", zh: "巴西"}
+        answer: {en: "Brasília", es: "Brasilia", ru: "Бразилиа", zh: "巴西利亚"}
+
+  country_currency:
+    wikidata_property: P38
+    description: "Country -> official currency"
+    templates:
+      en: "The official currency of {subject} is the"
+      es: "La moneda oficial de {subject} es el"
+      ru: "Официальная валюта страны {subject} —"
+      zh: "{subject}的官方货币是"
+    paraphrase_templates:
+      en: "The national currency used in {subject} is the"
+      es: "La divisa utilizada en el país {subject} es el"
+      ru: "Денежной единицей государства {subject} является"
+      zh: "国家{subject}使用的法定货币是"
+    icl_separator: "\n"
+    few_shot_examples:
+      - subject_qid: Q142
+        subject: {en: "France", es: "Francia", ru: "Франция", zh: "法国"}
+        answer: {en: "euro", es: "euro", ru: "евро", zh: "欧元"}
+      - subject_qid: Q17
+        subject: {en: "Japan", es: "Japón", ru: "Япония", zh: "日本"}
+        answer: {en: "Japanese yen", es: "yen japonés", ru: "японская иена", zh: "日元"}
+      - subject_qid: Q155
+        subject: {en: "Brazil", es: "Brasil", ru: "Бразилия", zh: "巴西"}
+        answer: {en: "Brazilian real", es: "real brasileño", ru: "бразильский реал", zh: "巴西雷亚尔"}
+
+  country_official_language:
+    wikidata_property: P37
+    description: "Country -> official language"
+    templates:
+      en: "The official language of {subject} is"
+      es: "El idioma oficial de {subject} es el"
+      ru: "Официальный язык страны {subject} —"
+      zh: "{subject}的官方语言是"
+    paraphrase_templates:
+      en: "The main official language spoken in {subject} is"
+      es: "La lengua oficial hablada en {subject} es el"
+      ru: "Государственным языком страны {subject} является"
+      zh: "国家{subject}通用的官方语言是"
+    icl_separator: "\n"
+    few_shot_examples:
+      - subject_qid: Q142
+        subject: {en: "France", es: "Francia", ru: "Франция", zh: "法国"}
+        answer: {en: "French", es: "francés", ru: "французский", zh: "法语"}
+      - subject_qid: Q17
+        subject: {en: "Japan", es: "Japón", ru: "Япония", zh: "日本"}
+        answer: {en: "Japanese", es: "japonés", ru: "японский", zh: "日语"}
+      - subject_qid: Q155
+        subject: {en: "Brazil", es: "Brasil", ru: "Бразилия", zh: "巴西"}
+        answer: {en: "Portuguese", es: "portugués", ru: "португальский", zh: "葡萄牙语"}
+
+  country_continent:
+    wikidata_property: P30
+    description: "Country -> continent"
+    templates:
+      en: "The country {subject} is located on the continent of"
+      es: "El país {subject} está ubicado en el continente de"
+      ru: "Страна {subject} расположена на континенте"
+      zh: "国家{subject}位于的大洲是"
+    paraphrase_templates:
+      en: "Geographically, {subject} belongs to the continent of"
+      es: "Geográficamente, {subject} pertenece al continente de"
+      ru: "Географически государство {subject} относится к части света"
+      zh: "从地理上看，{subject}所属的大洲是"
+    icl_separator: "\n"
+    few_shot_examples:
+      - subject_qid: Q142
+        subject: {en: "France", es: "Francia", ru: "Франция", zh: "法国"}
+        answer: {en: "Europe", es: "Europa", ru: "Европа", zh: "欧洲"}
+      - subject_qid: Q17
+        subject: {en: "Japan", es: "Japón", ru: "Япония", zh: "日本"}
+        answer: {en: "Asia", es: "Asia", ru: "Азия", zh: "亚洲"}
+      - subject_qid: Q155
+        subject: {en: "Brazil", es: "Brasil", ru: "Бразилия", zh: "巴西"}
+        answer: {en: "South America", es: "América del Sur", ru: "Южная Америка", zh: "南美洲"}
+
+  city_country:
+    wikidata_property: P17
+    description: "City -> country"
+    templates:
+      en: "The city of {subject} is located in"
+      es: "La ciudad de {subject} está ubicada en"
+      ru: "Город {subject} находится в стране"
+      zh: "城市{subject}位于的国家是"
+    paraphrase_templates:
+      en: "{subject} is a city in the country of"
+      es: "{subject} es una ciudad perteneciente al país de"
+      ru: "Населённый пункт {subject} расположен на территории страны"
+      zh: "{subject}所在的国家是"
+    icl_separator: "\n"
+    few_shot_examples:
+      - subject_qid: Q456
+        subject: {en: "Lyon", es: "Lyon", ru: "Лион", zh: "里昂"}
+        answer: {en: "France", es: "Francia", ru: "Франция", zh: "法国"}
+      - subject_qid: Q35765
+        subject: {en: "Osaka", es: "Osaka", ru: "Осака", zh: "大阪市"}
+        answer: {en: "Japan", es: "Japón", ru: "Япония", zh: "日本"}
+      - subject_qid: Q36947
+        subject: {en: "Salvador", es: "Salvador de Bahía", ru: "Салвадор", zh: "萨尔瓦多"}
+        answer: {en: "Brazil", es: "Brasil", ru: "Бразилия", zh: "巴西"}
+
+  work_author:
+    wikidata_property: P50
+    description: "Literary work -> author"
+    templates:
+      en: "The literary work \"{subject}\" was written by"
+      es: "La obra literaria «{subject}» fue escrita por"
+      ru: "Автор литературного произведения «{subject}» —"
+      zh: "文学作品《{subject}》的作者是"
+    paraphrase_templates:
+      en: "The author of the book \"{subject}\" is"
+      es: "El autor del libro «{subject}» es"
+      ru: "Книгу «{subject}» написал автор"
+      zh: "书籍《{subject}》的创作者是"
+    icl_separator: "\n"
+    few_shot_examples:
+      - subject_qid: Q480
+        subject: {en: "Don Quixote", es: "Don Quijote de la Mancha", ru: "Дон Кихот", zh: "堂吉诃德"}
+        answer: {en: "Miguel de Cervantes", es: "Miguel de Cervantes", ru: "Мигель де Сервантес", zh: "米格尔·德·塞万提斯"}
+      - subject_qid: Q41567
+        subject: {en: "Hamlet", es: "Hamlet", ru: "Гамлет", zh: "哈姆雷特"}
+        answer: {en: "William Shakespeare", es: "William Shakespeare", ru: "Уильям Шекспир", zh: "威廉·莎士比亚"}
+      - subject_qid: Q165318
+        subject: {en: "Crime and Punishment", es: "Crimen y castigo", ru: "Преступление и наказание", zh: "罪与罚"}
+        answer: {en: "Fyodor Dostoevsky", es: "Fiódor Dostoyevski", ru: "Фёдор Достоевский", zh: "费奥多尔·陀思妥耶夫斯基"}
+
+  film_director:
+    wikidata_property: P57
+    description: "Film -> director"
+    templates:
+      en: "The film \"{subject}\" was directed by"
+      es: "La película «{subject}» fue dirigida por"
+      ru: "Режиссёр фильма «{subject}» —"
+      zh: "电影《{subject}》的导演是"
+    paraphrase_templates:
+      en: "The director of the movie \"{subject}\" is"
+      es: "El director de la cinta «{subject}» es"
+      ru: "Кинофильм «{subject}» снял режиссёр"
+      zh: "影片《{subject}》的执导者是"
+    icl_separator: "\n"
+    few_shot_examples:
+      - subject_qid: Q44578
+        subject: {en: "Titanic", es: "Titanic", ru: "Титаник", zh: "泰坦尼克号"}
+        answer: {en: "James Cameron", es: "James Cameron", ru: "Джеймс Кэмерон", zh: "詹姆斯·卡梅隆"}
+      - subject_qid: Q167726
+        subject: {en: "Jurassic Park", es: "Parque Jurásico", ru: "Парк юрского периода", zh: "侏罗纪公园"}
+        answer: {en: "Steven Spielberg", es: "Steven Spielberg", ru: "Стивен Спилберг", zh: "史蒂文·斯皮尔伯格"}
+      - subject_qid: Q163038
+        subject: {en: "Psycho", es: "Psicosis", ru: "Психо", zh: "惊魂记"}
+        answer: {en: "Alfred Hitchcock", es: "Alfred Hitchcock", ru: "Альфред Хичкок", zh: "阿尔弗雷德·希区柯克"}
+
+  element_symbol:
+    wikidata_property: P246
+    description: "Chemical element -> chemical symbol"
+    templates:
+      en: "The chemical symbol for the element {subject} is"
+      es: "El símbolo químico del elemento {subject} es"
+      ru: "Химический символ элемента {subject} —"
+      zh: "化学元素{subject}的元素符号是"
+    paraphrase_templates:
+      en: "On the periodic table, {subject} has the symbol"
+      es: "En la tabla periódica, el elemento {subject} se representa con el símbolo"
+      ru: "В периодической таблице элемент {subject} обозначается символом"
+      zh: "在元素周期表中，{subject}的化学符号是"
+    icl_separator: "\n"
+    few_shot_examples:
+      - subject_qid: Q556
+        subject: {en: "hydrogen", es: "hidrógeno", ru: "водород", zh: "氢"}
+        answer: {en: "H", es: "H", ru: "H", zh: "H"}
+      - subject_qid: Q629
+        subject: {en: "oxygen", es: "oxígeno", ru: "кислород", zh: "氧"}
+        answer: {en: "O", es: "O", ru: "O", zh: "O"}
+      - subject_qid: Q623
+        subject: {en: "carbon", es: "carbono", ru: "углерод", zh: "碳"}
+        answer: {en: "C", es: "C", ru: "C", zh: "C"}
+
+  landmark_country:
+    wikidata_property: P17
+    description: "Famous landmark, institution, or geographic feature -> country"
+    templates:
+      en: "{subject} is located in the country of"
+      es: "{subject} se encuentra en el país de"
+      ru: "Объект «{subject}» находится в стране"
+      zh: "{subject}位于的国家是"
+    paraphrase_templates:
+      en: "The country where {subject} is located is"
+      es: "El país donde está ubicado {subject} es"
+      ru: "Страна, в которой расположен объект «{subject}», —"
+      zh: "{subject}所在的国家是"
+    icl_separator: "\n"
+    few_shot_examples:
+      - subject_qid: Q243
+        subject: {en: "Eiffel Tower", es: "Torre Eiffel", ru: "Эйфелева башня", zh: "埃菲尔铁塔"}
+        answer: {en: "France", es: "Francia", ru: "Франция", zh: "法国"}
+      - subject_qid: Q39231
+        subject: {en: "Mount Fuji", es: "Monte Fuji", ru: "Фудзияма", zh: "富士山"}
+        answer: {en: "Japan", es: "Japón", ru: "Япония", zh: "日本"}
+      - subject_qid: Q79961
+        subject: {en: "Christ the Redeemer", es: "Cristo Redentor", ru: "Статуя Христа-Искупителя", zh: "里约热内卢基督像"}
+        answer: {en: "Brazil", es: "Brasil", ru: "Бразилия", zh: "巴西"}
+
+  film_country:
+    wikidata_property: P495
+    description: "Film -> country of origin"
+    templates:
+      en: "The film \"{subject}\" originated in the country of"
+      es: "La película «{subject}» es originaria del país de"
+      ru: "Страна производства фильма «{subject}» —"
+      zh: "电影《{subject}》的出品国家是"
+    paraphrase_templates:
+      en: "The country of origin of the movie \"{subject}\" is"
+      es: "El país de origen de la cinta «{subject}» es"
+      ru: "Кинофильм «{subject}» был снят в стране"
+      zh: "影片《{subject}》所属的制片国家是"
+    icl_separator: "\n"
+    few_shot_examples:
+      - subject_qid: Q484048
+        subject: {en: "Amélie", es: "Amélie", ru: "Амели", zh: "天使爱美丽"}
+        answer: {en: "France", es: "Francia", ru: "Франция", zh: "法国"}
+      - subject_qid: Q189540
+        subject: {en: "Seven Samurai", es: "Los siete samuráis", ru: "Семь самураев", zh: "七武士"}
+        answer: {en: "Japan", es: "Japón", ru: "Япония", zh: "日本"}
+      - subject_qid: Q220751
+        subject: {en: "City of God", es: "Ciudad de Dios", ru: "Город Бога", zh: "上帝之城"}
+        answer: {en: "Brazil", es: "Brasil", ru: "Бразилия", zh: "巴西"}

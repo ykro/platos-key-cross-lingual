@@ -1,0 +1,82 @@
+[
+  {
+    "layer_A": 13,
+    "layer_B": 6,
+    "val_accuracy": 0.46875
+  },
+  {
+    "layer_A": 13,
+    "layer_B": 10,
+    "val_accuracy": 0.5
+  },
+  {
+    "layer_A": 13,
+    "layer_B": 14,
+    "val_accuracy": 0.453125
+  },
+  {
+    "layer_A": 13,
+    "layer_B": 18,
+    "val_accuracy": 0.359375
+  },
+  {
+    "layer_A": 17,
+    "layer_B": 6,
+    "val_accuracy": 0.46875
+  },
+  {
+    "layer_A": 17,
+    "layer_B": 10,
+    "val_accuracy": 0.546875
+  },
+  {
+    "layer_A": 17,
+    "layer_B": 14,
+    "val_accuracy": 0.546875
+  },
+  {
+    "layer_A": 17,
+    "layer_B": 18,
+    "val_accuracy": 0.484375
+  },
+  {
+    "layer_A": 21,
+    "layer_B": 6,
+    "val_accuracy": 0.484375
+  },
+  {
+    "layer_A": 21,
+    "layer_B": 10,
+    "val_accuracy": 0.484375
+  },
+  {
+    "layer_A": 21,
+    "layer_B": 14,
+    "val_accuracy": 0.515625
+  },
+  {
+    "layer_A": 21,
+    "layer_B": 18,
+    "val_accuracy": 0.46875
+  },
+  {
+    "layer_A": 25,
+    "layer_B": 6,
+    "val_accuracy": 0.40625
+  },
+  {
+    "layer_A": 25,
+    "layer_B": 10,
+    "val_accuracy": 0.40625
+  },
+  {
+    "layer_A": 25,
+    "layer_B": 14,
+    "val_accuracy": 0.390625
+  },
+  {
+    "layer_A": 25,
+    "layer_B": 18,
+    "val_accuracy": 0.296875
+  }
+]

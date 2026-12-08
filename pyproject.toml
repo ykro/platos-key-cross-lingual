@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "platos-key-cross-lingual"
+version = "0.1.0"
+description = "Cross-lingual invariance of Plato's Key across 4 languages and 3 scripts."
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.4.0",
+    "transformers>=4.46.0",
+    "accelerate>=1.0.0",
+    "safetensors>=0.4.5",
+    "scipy>=1.13.0",
+    "numpy>=1.26.0",
+    "pyyaml>=6.0.1",
+    "unidecode>=1.3.8",
+    "rapidfuzz>=3.9.0",
+    "matplotlib>=3.9.0",
+    "huggingface_hub>=0.25.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*", "scripts*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"

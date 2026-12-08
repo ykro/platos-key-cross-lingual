@@ -1,0 +1,138 @@
+# Model Registry for Cross-Lingual Plato's Key Experiments
+# All models are frozen base (pre-trained, non-instruct) multilingual LLMs.
+# Layer sweep covers 15% to 50% of model depth with stride 2.
+
+layer_sweep:
+  depth_min_frac: 0.15
+  depth_max_frac: 0.50
+  stride: 2
+
+languages:
+  - en
+  - es
+  - ru
+  - zh
+
+tiers:
+  smoke:
+    description: "Local smoke test models (Apple Silicon / CPU / 8-16 GB GPU)"
+    models:
+      - key: qwen2.5-1.5b
+        hf_id: Qwen/Qwen2.5-1.5B
+        family: qwen
+        num_layers: 28
+        hidden_size: 1536
+        dtype: bfloat16
+        vram_gb_approx: 3.5
+      - key: gemma-2-2b
+        hf_id: google/gemma-2-2b
+        family: gemma
+        num_layers: 26
+        hidden_size: 2304
+        dtype: bfloat16
+        vram_gb_approx: 5.5
+      - key: llama-3.2-3b
+        hf_id: meta-llama/Llama-3.2-3B
+        family: llama
+        num_layers: 28
+        hidden_size: 3072
+        dtype: bfloat16
+        vram_gb_approx: 6.5
+    directed_pairs:
+      - [qwen2.5-1.5b, gemma-2-2b]
+      - [gemma-2-2b, qwen2.5-1.5b]
+      - [qwen2.5-1.5b, llama-3.2-3b]
+      - [llama-3.2-3b, qwen2.5-1.5b]
+      - [gemma-2-2b, llama-3.2-3b]
+      - [llama-3.2-3b, gemma-2-2b]
+
+  core:
+    description: "Publishable 7B-9B core models on Cloud Run NVIDIA L4 (24 GB)"
+    models:
+      - key: qwen2.5-7b
+        hf_id: Qwen/Qwen2.5-7B
+        family: qwen
+        num_layers: 28
+        hidden_size: 3584
+        dtype: bfloat16
+        vram_gb_approx: 15.0
+      - key: llama-3.1-8b
+        hf_id: meta-llama/Llama-3.1-8B
+        family: llama
+        num_layers: 32
+        hidden_size: 4096
+        dtype: bfloat16
+        vram_gb_approx: 16.5
+      - key: gemma-2-9b
+        hf_id: google/gemma-2-9b
+        family: gemma
+        num_layers: 42
+        hidden_size: 3584
+        dtype: bfloat16
+        vram_gb_approx: 18.5
+    directed_pairs:
+      - [qwen2.5-7b, llama-3.1-8b]
+      - [llama-3.1-8b, qwen2.5-7b]
+      - [qwen2.5-7b, gemma-2-9b]
+      - [gemma-2-9b, qwen2.5-7b]
+      - [llama-3.1-8b, gemma-2-9b]
+      - [gemma-2-9b, llama-3.1-8b]
+
+  stretch:
+    description: "Optional scaling curve on Cloud Run NVIDIA RTX PRO 6000 (96 GB)"
+    models:
+      - key: qwen2.5-14b
+        hf_id: Qwen/Qwen2.5-14B
+        family: qwen
+        num_layers: 48
+        hidden_size: 5120
+        dtype: bfloat16
+        vram_gb_approx: 29.0
+      - key: gemma-2-27b
+        hf_id: google/gemma-2-27b
+        family: gemma
+        num_layers: 46
+        hidden_size: 4608
+        dtype: bfloat16
+        vram_gb_approx: 54.0
+    directed_pairs:
+      - [qwen2.5-14b, gemma-2-27b]
+      - [gemma-2-27b, qwen2.5-14b]
+      - [qwen2.5-14b, qwen2.5-7b]
+      - [gemma-2-27b, gemma-2-9b]
+
+  frontier_2026:
+    description: "2026 Frontier 24B-31B models on Cloud Run NVIDIA RTX PRO 6000 (96 GB), all Apache 2.0 ungated"
+    layer_sweep:
+      depth_min_frac: 0.15
+      depth_max_frac: 0.50
+      stride: 4
+    models:
+      - key: qwen3.6-27b
+        hf_id: Qwen/Qwen3.6-27B
+        family: qwen
+        num_layers: 64
+        hidden_size: 5120
+        dtype: bfloat16
+        vram_gb_approx: 56.0
+      - key: gemma-4-31b
+        hf_id: google/gemma-4-31B
+        family: gemma
+        num_layers: 60
+        hidden_size: 5376
+        dtype: bfloat16
+        vram_gb_approx: 64.0
+      - key: mistral-small-24b
+        hf_id: mistralai/Mistral-Small-24B-Base-2501
+        family: mistral
+        num_layers: 40
+        hidden_size: 5120
+        dtype: bfloat16
+        vram_gb_approx: 48.0
+    directed_pairs:
+      - [qwen3.6-27b, gemma-4-31b]
+      - [gemma-4-31b, qwen3.6-27b]
+      - [qwen3.6-27b, mistral-small-24b]
+      - [mistral-small-24b, qwen3.6-27b]
+      - [gemma-4-31b, mistral-small-24b]
+      - [mistral-small-24b, gemma-4-31b]
